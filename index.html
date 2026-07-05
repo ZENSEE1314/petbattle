@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monster Meadow RPG 🐾</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  /* ================= CARTOON THEME ================= */
+  :root {
+    --ink: #2d2016;
+    --panel: #fffdf5;
+    --yellow: #ffd93d;
+    --blue: #4ea8ff;
+    --green: #7ed957;
+    --pink: #ff8fab;
+    --orange: #ffb347;
+    --purple: #c99bff;
+    --red: #ff6b6b;
+    --teal: #43d9c0;
+  }
+
+  body {
+    font-family: 'Comic Sans MS', 'Chalkboard SE', 'Segoe UI', sans-serif;
+    color: var(--ink);
+    background: #05071a;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ---- animated digital-space neon background ---- */
+  .bg-space {
+    position: fixed; inset: 0; z-index: -1; overflow: hidden;
+    background: radial-gradient(ellipse at 50% 18%, #1b1f4d 0%, #0a0d2e 48%, #05071a 100%);
+  }
+  .stars {
+    position: absolute; inset: -300px;
+    background-image:
+      radial-gradient(2px 2px at 20px 30px, #ffffff, transparent),
+      radial-gradient(1.5px 1.5px at 120px 90px, #9ad8ff, transparent),
+      radial-gradient(2px 2px at 210px 160px, #ffd1f7, transparent),
+      radial-gradient(1px 1px at 300px 50px, #ffffff, transparent),
+      radial-gradient(1.5px 1.5px at 380px 210px, #a5f3fc, transparent);
+    background-size: 420px 260px;
+    animation: star-drift 90s linear infinite;
+    opacity: 0.9;
+    will-change: transform;
+  }
+  .stars.s2 { background-size: 640px 400px; animation-duration: 160s; animation-direction: reverse; opacity: 0.5; }
+  @keyframes star-drift { from { transform: translate(0, 0); } to { transform: translate(-420px, 260px); } }
+  .nebula {
+    position: absolute; inset: 0; will-change: transform, opacity;
+    background:
+      radial-gradient(600px 420px at 15% 28%, rgba(201,155,255,0.28), transparent 70%),
+      radial-gradient(700px 500px at 85% 62%, rgba(67,217,192,0.20), transparent 70%),
+      radial-gradient(520px 380px at 60% 8%, rgba(255,143,171,0.18), transparent 70%);
+    animation: nebula-shift 26s ease-in-out infinite alternate;
+  }
+  @keyframes nebula-shift {
+    from { transform: translate(-2%, -1%) scale(1); opacity: 0.75; }
+    to { transform: translate(2%, 2%) scale(1.1); opacity: 1; }
+  }
+  .neon-grid {
+    position: absolute; left: -50%; right: -50%; bottom: -12%; height: 55%;
+    transform: perspective(420px) rotateX(62deg);
+    transform-origin: top center;
+    background-image:
+      linear-gradient(rgba(78, 168, 255, 0.55) 2px, transparent 2px),
+      linear-gradient(90deg, rgba(255, 64, 222, 0.4) 2px, transparent 2px);
+    background-size: 60px 60px;
+    animation: grid-run 2.6s linear infinite;
+    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,0.95) 30%, transparent);
+    mask-image: linear-gradient(to top, rgba(0,0,0,0.95) 30%, transparent);
+  }
+  @keyframes grid-run { from { background-position: 0 0, 0 0; } to { background-position: 0 60px, 0 0; } }
+
+  .cpanel {
+    background: var(--panel);
+    border: 4px solid var(--ink);
+    border-radius: 24px;
+    box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.6), 0 0 26px rgba(78, 168, 255, 0.22);
+  }
+
+  .cbtn {
+    font-family: inherit;
+    font-weight: bold;
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    border-radius: 16px;
+    padding: 10px 14px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--ink);
+    transition: transform 0.08s, box-shadow 0.08s, filter 0.15s;
+    background: #fff;
+  }
+  .cbtn:hover { filter: brightness(1.07); transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--ink); }
+  .cbtn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+  .cbtn:disabled { filter: grayscale(0.75) brightness(0.92); cursor: not-allowed; transform: none; box-shadow: 4px 4px 0 var(--ink); }
+
+  .cbtn-yellow { background: var(--yellow); }
+  .cbtn-blue   { background: var(--blue); color: #fff; text-shadow: 1px 1px 0 rgba(0,0,0,0.25); }
+  .cbtn-green  { background: var(--green); }
+  .cbtn-pink   { background: var(--pink); }
+  .cbtn-purple { background: var(--purple); }
+  .cbtn-orange { background: var(--orange); }
+  .cbtn-red    { background: var(--red); color: #fff; text-shadow: 1px 1px 0 rgba(0,0,0,0.25); }
+  .cbtn-gold   { background: linear-gradient(180deg, #ffe066, #ffb703); }
+
+  .chip {
+    background: var(--panel);
+    border: 3px solid var(--ink);
+    border-radius: 999px;
+    padding: 4px 14px;
+    font-weight: bold;
+    box-shadow: 3px 3px 0 rgba(45,32,22,0.5);
+    white-space: nowrap;
+  }
+
+  .tab-btn {
+    font-family: inherit;
+    font-weight: bold;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: var(--panel);
+    border: 4px solid var(--ink);
+    border-radius: 18px;
+    padding: 10px 4px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 rgba(45,32,22,0.8);
+    transition: transform 0.1s, background 0.2s;
+    width: 100%;
+  }
+  .tab-btn.active {
+    background: var(--blue);
+    color: #fff;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.3);
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 rgba(45,32,22,0.8);
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; animation: pop-in 0.25s ease; }
+  @keyframes pop-in { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+
+  /* ---- bars ---- */
+  .bar-track {
+    height: 22px;
+    background: #e8dfcc;
+    border: 3px solid var(--ink);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.5s ease, background-color 0.5s ease;
+    background-image: linear-gradient(rgba(255,255,255,0.35), transparent 60%);
+  }
+  .bar-good { background-color: var(--green); }
+  .bar-warn { background-color: var(--yellow); }
+  .bar-crit { background-color: var(--red); animation: pulse-bar 0.9s ease-in-out infinite; }
+  .bar-energy { background-color: var(--teal); }
+  .bar-exp { background-color: var(--purple); }
+  .bar-hp-me { background-color: var(--green); }
+  .bar-hp-foe { background-color: var(--red); }
+  @keyframes pulse-bar { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.3); } }
+
+  /* ---- pet scene & sprite ---- */
+  .pet-scene {
+    position: relative;
+    background: linear-gradient(180deg, #141a4a 0%, #232b6b 100%);
+    border: 4px solid var(--ink);
+    border-radius: 24px;
+    min-height: 340px;
+    overflow: hidden;
+    transition: background 0.8s;
+    box-shadow: 6px 6px 0 rgba(0,0,0,0.6), 0 0 26px rgba(201,155,255,0.25), inset 0 0 60px rgba(78,168,255,0.15);
+  }
+  .pet-scene.night { background: linear-gradient(180deg, #05071a 0%, #10133a 100%); }
+  .pet-scene .grass {
+    position: absolute; bottom: 0; left: 0; right: 0; height: 44px;
+    background: linear-gradient(180deg, #21e6c1, #0e8f8b);
+    border-top: 4px solid var(--ink);
+    border-radius: 50% 50% 0 0 / 26px 26px 0 0;
+    box-shadow: 0 -8px 22px rgba(33, 230, 193, 0.55);
+  }
+  .pet-scene.night .grass { filter: brightness(0.55); }
+
+  .sprite-wrap {
+    display: inline-block;
+    position: relative;
+    line-height: 1;
+    animation: bob 2.4s ease-in-out infinite;
+  }
+  .sprite-wrap.asleep { animation: breathe 3.6s ease-in-out infinite; }
+  .sprite-wrap.sad { animation: droop 3s ease-in-out infinite; filter: saturate(0.7); }
+  .sprite-wrap.bounce { animation: happy-bounce 0.5s ease; }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+  @keyframes breathe { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  @keyframes droop { 0%,100% { transform: translateY(4px) rotate(-2deg); } 50% { transform: translateY(6px) rotate(2deg); } }
+  @keyframes happy-bounce {
+    0% { transform: scale(1); } 35% { transform: scale(1.15, 0.85); }
+    70% { transform: scale(0.9, 1.1) translateY(-14px); } 100% { transform: scale(1); }
+  }
+
+  .aura-elder  { filter: drop-shadow(0 0 10px #ffd93d) drop-shadow(0 0 22px rgba(255,217,61,0.6)); }
+  .aura-mythic { filter: drop-shadow(0 0 12px #c99bff) drop-shadow(0 0 26px rgba(201,155,255,0.7)); animation: aura-pulse 2s ease-in-out infinite; }
+  .aura-primal { filter: drop-shadow(0 0 14px #ff9f43) drop-shadow(0 0 30px rgba(255,107,107,0.8)); animation: aura-pulse 1.4s ease-in-out infinite; }
+  @keyframes aura-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+  .crown {
+    position: absolute; top: -0.55em; left: 50%; transform: translateX(-50%) rotate(-8deg);
+    font-size: 0.45em;
+  }
+
+  .mood-overlay {
+    position: absolute; top: -6px; right: -22px; font-size: 1.6rem;
+    animation: zzz-float 2s ease-in-out infinite;
+  }
+  @keyframes zzz-float {
+    0% { transform: translate(0,0) scale(0.7); opacity: 0; }
+    30% { opacity: 1; }
+    100% { transform: translate(14px, -30px) scale(1.2); opacity: 0; }
+  }
+
+  .float-emoji {
+    position: absolute; font-size: 1.8rem; pointer-events: none; z-index: 5;
+    animation: float-up 1.2s ease-out forwards;
+  }
+  @keyframes float-up {
+    0% { transform: translateY(0) scale(0.6); opacity: 0; }
+    20% { opacity: 1; }
+    100% { transform: translateY(-90px) scale(1.3); opacity: 0; }
+  }
+
+  /* ---- farm ---- */
+  .plot {
+    position: relative;
+    background: linear-gradient(180deg, #c68b59 0%, #a9714b 100%);
+    border: 4px solid var(--ink);
+    border-radius: 18px;
+    min-height: 140px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 rgba(45,32,22,0.7);
+    transition: transform 0.1s;
+    user-select: none;
+  }
+  .plot:hover { transform: translateY(-3px); }
+  .plot.locked { background: repeating-linear-gradient(45deg, #b9b2a5, #b9b2a5 12px, #a79f91 12px, #a79f91 24px); cursor: not-allowed; }
+  .plot.ready { background: linear-gradient(180deg, #8fd76b 0%, #63b04a 100%); animation: glow 1.2s ease-in-out infinite; }
+  .plot .crop-emoji { font-size: 2.4rem; line-height: 1; }
+  .plot.growing .crop-emoji { animation: wiggle 1.6s ease-in-out infinite; }
+  .plot.ready .crop-emoji { animation: ready-hop 0.7s ease-in-out infinite; }
+  @keyframes wiggle { 0%,100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+  @keyframes ready-hop { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  @keyframes glow {
+    0%,100% { box-shadow: 4px 4px 0 rgba(45,32,22,0.7), 0 0 0 0 rgba(255,233,109,0.8); }
+    50% { box-shadow: 4px 4px 0 rgba(45,32,22,0.7), 0 0 0 12px rgba(255,233,109,0); }
+  }
+  .plot-status {
+    background: rgba(255,253,245,0.92); border: 2px solid var(--ink); border-radius: 999px;
+    padding: 1px 10px; font-size: 0.72rem; font-weight: bold; text-align: center;
+  }
+  .grow-track { width: 72%; height: 10px; background: rgba(255,255,255,0.6); border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; }
+  .grow-fill { height: 100%; background: var(--green); transition: width 0.4s linear; }
+
+  .seed-chip {
+    border: 3px solid var(--ink); border-radius: 14px; background: #fff;
+    padding: 6px 10px; font-weight: bold; font-size: 0.85rem; cursor: pointer;
+    box-shadow: 3px 3px 0 rgba(45,32,22,0.6);
+  }
+  .seed-chip.selected { background: var(--green); }
+  .seed-chip:disabled { filter: grayscale(0.8); cursor: not-allowed; }
+
+  /* ---- listings / cards ---- */
+  .listing {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: #fdf3ff; border: 3px solid var(--ink); border-radius: 16px;
+    padding: 8px 12px; box-shadow: 3px 3px 0 rgba(45,32,22,0.4);
+    animation: pop-in 0.3s ease;
+  }
+  .listing.mine { background: #eefbe8; }
+
+  .shop-card {
+    background: #f3fbff; border: 3px solid var(--ink); border-radius: 16px;
+    padding: 10px; text-align: center; box-shadow: 3px 3px 0 rgba(45,32,22,0.5);
+  }
+  .shop-card.locked { filter: grayscale(0.7); }
+
+  input, select {
+    font-family: inherit; font-weight: bold; color: var(--ink);
+    border: 3px solid var(--ink); border-radius: 12px; padding: 7px 10px; background: #fff;
+  }
+
+  /* ---- battle ---- */
+  .hp-panel { background: #f7fbff; border: 3px solid var(--ink); border-radius: 16px; padding: 10px 14px; box-shadow: 3px 3px 0 rgba(45,32,22,0.5); }
+  .battle-floor {
+    background: linear-gradient(180deg, #141a4a 0%, #1d2560 100%);
+    border: 4px solid var(--ink); border-radius: 20px; position: relative; overflow: hidden;
+    color: #fff;
+    box-shadow: inset 0 0 50px rgba(255, 64, 222, 0.18);
+  }
+
+  .sprite-img {
+    display: inline-block;
+    width: auto;
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    box-shadow: 0 0 16px rgba(78, 168, 255, 0.55);
+    background: #0a0d2e;
+  }
+  .move-btn { text-align: left; line-height: 1.2; }
+  .shake { animation: shake 0.4s ease; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); } 25% { transform: translateX(-7px); }
+    50% { transform: translateX(6px); } 75% { transform: translateX(-4px); }
+  }
+  .spinner { display: inline-block; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---- chat / social ---- */
+  .chat-box {
+    height: 240px; overflow-y: auto; background: #fffbe8;
+    border: 3px solid var(--ink); border-radius: 16px; padding: 10px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .chat-msg { font-size: 0.85rem; background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 4px 10px; animation: pop-in 0.25s ease; }
+  .chat-msg.me { background: #e2f4ff; align-self: flex-end; }
+
+  .lb-row { display: flex; align-items: center; gap: 8px; border: 3px solid var(--ink); border-radius: 14px; padding: 6px 12px; background: #fff; box-shadow: 3px 3px 0 rgba(45,32,22,0.35); }
+  .lb-row.me { background: var(--yellow); }
+
+  /* ---- modal ---- */
+  #modal-root {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(45, 32, 22, 0.6);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  #modal-root.open { display: flex; }
+  .modal-card {
+    background: var(--panel); border: 5px solid var(--ink); border-radius: 26px;
+    box-shadow: 8px 8px 0 rgba(0,0,0,0.4);
+    max-width: 520px; width: 100%; max-height: 90vh; overflow-y: auto;
+    padding: 22px; text-align: center;
+    animation: modal-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes modal-pop { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+  .evo-burst { animation: evo-burst 1.4s ease; display: inline-block; }
+  @keyframes evo-burst {
+    0% { transform: scale(0.3) rotate(-20deg); filter: brightness(3); }
+    50% { transform: scale(1.3) rotate(8deg); filter: brightness(2); }
+    100% { transform: scale(1) rotate(0); filter: brightness(1); }
+  }
+
+  .ad-screen {
+    height: 150px; border: 3px solid var(--ink); border-radius: 16px; overflow: hidden;
+    background: linear-gradient(270deg, #ff8fab, #ffd93d, #4ea8ff, #7ed957);
+    background-size: 600% 600%;
+    animation: ad-swirl 3s ease infinite;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.6rem;
+  }
+  @keyframes ad-swirl { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+  /* ---- toasts ---- */
+  #toasts { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 80; }
+  .toast {
+    background: var(--ink); color: #fff8ec; font-weight: bold; font-size: 0.9rem;
+    border-radius: 999px; padding: 9px 20px; border: 3px solid #fff8ec;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    animation: toast-in 0.3s ease, toast-out 0.4s ease 2.6s forwards;
+    white-space: nowrap;
+  }
+  .toast.reward { background: #b8860b; }
+  .toast.bad { background: var(--red); }
+  @keyframes toast-in { from { transform: translateY(30px) scale(0.8); opacity: 0; } to { transform: none; opacity: 1; } }
+  @keyframes toast-out { to { transform: translateY(20px); opacity: 0; } }
+</style>
+</head>
+<body class="p-3 sm:p-5">
+<div class="bg-space" aria-hidden="true">
+  <div class="stars"></div>
+  <div class="stars s2"></div>
+  <div class="nebula"></div>
+  <div class="neon-grid"></div>
+</div>
+<div class="max-w-5xl mx-auto flex flex-col gap-4">
+
+  <!-- ================= HEADER / HUD ================= -->
+  <header class="cpanel p-4" style="background: var(--yellow);">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-xl sm:text-2xl font-bold" style="text-shadow: 2px 2px 0 #fff;">🐾 Monster Meadow RPG</h1>
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="chip">🪙 <span id="hud-tokens">0</span></span>
+        <span class="chip">🏅 Lv <span id="hud-level">1</span></span>
+        <button class="cbtn cbtn-red text-xs px-2 py-1" id="btn-reset" title="Reset save">🔄</button>
+      </div>
+    </div>
+    <div class="grid sm:grid-cols-2 gap-3 mt-3">
+      <div>
+        <div class="flex justify-between text-xs font-bold mb-1"><span>⭐ EXP</span><span id="hud-exp-text">0 / 0</span></div>
+        <div class="bar-track" style="height:16px"><div class="bar-fill bar-exp" id="hud-exp-bar" style="width:0%"></div></div>
+      </div>
+      <div>
+        <div class="flex justify-between text-xs font-bold mb-1"><span>⚡ Energy</span><span id="hud-energy-text">100%</span></div>
+        <div class="bar-track" style="height:16px"><div class="bar-fill bar-energy" id="hud-energy-bar" style="width:100%"></div></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= TABS ================= -->
+  <nav class="grid grid-cols-5 gap-2">
+    <button class="tab-btn active" data-tab="pet">🏠<br>Pet</button>
+    <button class="tab-btn" data-tab="farm">🌾<br>Farm</button>
+    <button class="tab-btn" data-tab="market">🛒<br>Market</button>
+    <button class="tab-btn" data-tab="battle">⚔️<br>Battle</button>
+    <button class="tab-btn" data-tab="social">🌍<br>Social</button>
+  </nav>
+
+  <!-- ================= PET ================= -->
+  <section class="screen active" id="screen-pet">
+    <div class="grid md:grid-cols-2 gap-4">
+      <div class="pet-scene" id="pet-scene">
+        <span class="absolute top-3 right-4 text-3xl" id="sky-icon">☀️</span>
+        <span class="absolute top-3 left-4 chip text-xs" id="pet-stage-badge">Novice</span>
+        <div class="grass"></div>
+        <div class="absolute inset-0 flex items-center justify-center pb-8">
+          <div id="pet-sprite-slot"></div>
+        </div>
+        <div class="absolute bottom-2 left-1/2 -translate-x-1/2 chip text-sm z-10">
+          <span id="pet-name">???</span> <button id="btn-rename" class="text-xs" title="Rename">✏️</button>
+        </div>
+      </div>
+
+      <div class="cpanel p-4">
+        <h2 class="font-bold text-lg mb-2">💖 Wellbeing</h2>
+        <div id="stat-bars" class="flex flex-col gap-2 mb-3"></div>
+
+        <div class="grid grid-cols-3 gap-2 mb-3">
+          <button class="cbtn cbtn-blue text-sm" id="btn-clean">🧽 Clean<br><span class="text-xs font-normal">-10⚡</span></button>
+          <button class="cbtn cbtn-pink text-sm" id="btn-play">⚽ Play<br><span class="text-xs font-normal">-10⚡</span></button>
+          <button class="cbtn cbtn-purple text-sm" id="btn-sleep">🌙 Sleep<br><span class="text-xs font-normal">+💤+⚡</span></button>
+        </div>
+
+        <h3 class="font-bold text-sm mb-1">🍽️ Feed from your pantry <span class="font-normal text-xs">(restores hunger + energy)</span></h3>
+        <div id="food-tray" class="flex flex-wrap gap-2 mb-3"></div>
+
+        <button class="cbtn cbtn-gold w-full mb-2" id="btn-daily">🎁 Daily Reward</button>
+        <button class="cbtn cbtn-orange w-full text-sm" id="btn-ad-energy">📺 Watch Ad → Restore 50 ⚡ Energy</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FARM ================= -->
+  <section class="screen" id="screen-farm">
+    <div class="cpanel p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <h2 class="font-bold text-lg">🌾 My Farm</h2>
+        <button class="cbtn cbtn-orange text-sm" id="btn-ad-grow">📺 Watch Ad → Instant-Grow Crops</button>
+      </div>
+      <h3 class="font-bold text-sm mb-1">🎒 Pick a seed to plant <span class="font-normal text-xs">(buy more in the Market)</span></h3>
+      <div id="seed-tray" class="flex flex-wrap gap-2 mb-4"></div>
+      <div id="farm-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+      <p class="text-xs mt-3 opacity-75">Planting & harvesting each cost 10 ⚡. Crops grow in real time — 10 minutes (Turnip) up to 24 hours (Starfruit) — and keep growing while you're away. New plots unlock at levels 8, 15, 25 and 40!</p>
+    </div>
+  </section>
+
+  <!-- ================= MARKET ================= -->
+  <section class="screen" id="screen-market">
+    <div class="flex flex-col gap-4">
+      <div class="cpanel p-4">
+        <h2 class="font-bold text-lg mb-2">🏪 Seed Shop</h2>
+        <div id="seed-shop" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+      </div>
+
+      <div class="cpanel p-4">
+        <h2 class="font-bold text-lg mb-2">📦 Sell Your Harvest</h2>
+        <div class="flex flex-wrap items-center gap-2 p-3 rounded-2xl" style="background:#fffbe8; border: 3px dashed var(--ink);">
+          <select id="sell-crop-select"></select>
+          <label class="font-bold text-sm">for</label>
+          <input type="number" id="sell-price" min="1" max="999" value="10" class="w-20"> 🪙
+          <button class="cbtn cbtn-green text-sm" id="btn-list-crop">📣 List for Sale</button>
+          <span class="text-xs opacity-75">Fair prices sell fast — greedy ones sit around!</span>
+        </div>
+        <div id="my-listings" class="flex flex-col gap-2 mt-3"></div>
+      </div>
+
+      <div class="cpanel p-4">
+        <h2 class="font-bold text-lg mb-2">🌍 Player Trading Board <span class="text-xs font-normal">(live — prices fluctuate!)</span></h2>
+        <div id="npc-board" class="flex flex-col gap-2"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BATTLE ================= -->
+  <section class="screen" id="screen-battle">
+    <div class="cpanel p-4">
+      <h2 class="font-bold text-lg mb-3">⚔️ Battle Arena</h2>
+
+      <div id="battle-idle" class="text-center py-8">
+        <div class="text-5xl mb-3">🏟️</div>
+        <p class="mb-4 text-sm">Queue up for a PvP match against trainers around the world!<br><span class="text-xs opacity-75">Entering a battle costs 10 ⚡ energy.</span></p>
+        <button class="cbtn cbtn-red text-lg px-8" id="btn-queue">🔥 Find Match</button>
+      </div>
+
+      <div id="battle-search" class="text-center py-10 hidden">
+        <div class="text-5xl mb-3 spinner inline-block">🔄</div>
+        <p class="font-bold" id="search-text">Searching for an opponent…</p>
+      </div>
+
+      <div id="battle-arena" class="hidden">
+        <div class="hp-panel mb-2">
+          <div class="flex justify-between font-bold text-sm"><span id="foe-name">Foe</span><span id="foe-hp-text"></span></div>
+          <div class="bar-track mt-1" style="height:14px"><div class="bar-fill bar-hp-foe" id="foe-hp-bar" style="width:100%"></div></div>
+          <div class="flex justify-between text-xs mt-1"><span>⚡ Energy</span><span id="foe-en-text"></span></div>
+          <div class="bar-track" style="height:8px"><div class="bar-fill bar-energy" id="foe-en-bar" style="width:100%"></div></div>
+        </div>
+
+        <div class="battle-floor flex items-center justify-around py-6 mb-2 min-h-[180px]">
+          <div class="text-center">
+            <div id="me-battle-sprite"></div>
+            <div class="chip text-xs mt-2 inline-block" id="me-battle-tag"></div>
+          </div>
+          <div class="text-3xl font-bold">VS</div>
+          <div class="text-center">
+            <div id="foe-battle-sprite"></div>
+            <div class="chip text-xs mt-2 inline-block" id="foe-battle-tag"></div>
+          </div>
+        </div>
+
+        <div class="hp-panel mb-3">
+          <div class="flex justify-between font-bold text-sm"><span id="me-name">You</span><span id="me-hp-text"></span></div>
+          <div class="bar-track mt-1" style="height:14px"><div class="bar-fill bar-hp-me" id="me-hp-bar" style="width:100%"></div></div>
+          <div class="flex justify-between text-xs mt-1"><span>⚡ Energy</span><span id="me-en-text"></span></div>
+          <div class="bar-track" style="height:8px"><div class="bar-fill bar-energy" id="me-en-bar" style="width:100%"></div></div>
+        </div>
+
+        <div id="move-grid" class="grid grid-cols-2 gap-2 mb-2"></div>
+        <button class="cbtn w-full text-sm mb-3" id="btn-rest">😮‍💨 Rest (+15 ⚡ battle energy)</button>
+
+        <div class="cpanel p-3" style="border-radius:16px; box-shadow:none; background:#fffbe8;">
+          <div id="battle-log" class="text-xs flex flex-col-reverse gap-1 max-h-28 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <div id="battle-result" class="text-center py-8 hidden">
+        <div class="text-6xl mb-3" id="result-emoji">🏆</div>
+        <h3 class="font-bold text-xl mb-2" id="result-title">Victory!</h3>
+        <p class="text-sm mb-4" id="result-detail"></p>
+        <button class="cbtn cbtn-blue px-8" id="btn-battle-again">↩️ Back to Arena</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SOCIAL ================= -->
+  <section class="screen" id="screen-social">
+    <div class="grid md:grid-cols-2 gap-4 mb-4">
+      <div class="cpanel p-4">
+        <h2 class="font-bold text-lg mb-2">🏆 Global Leaderboard</h2>
+        <div id="leaderboard" class="flex flex-col gap-2"></div>
+      </div>
+      <div class="cpanel p-4">
+        <h2 class="font-bold text-lg mb-2">👥 Friends</h2>
+        <div id="friends-list" class="flex flex-col gap-2"></div>
+      </div>
+    </div>
+    <div class="cpanel p-4">
+      <h2 class="font-bold text-lg mb-2">💬 Global Chat</h2>
+      <div class="chat-box" id="chat-box"></div>
+      <div class="flex gap-2 mt-2">
+        <input type="text" id="chat-input" class="flex-1" maxlength="120" placeholder="Say something cute...">
+        <button class="cbtn cbtn-blue" id="btn-chat-send">Send</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="modal-root"></div>
+<div id="toasts"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================================================================
+     CONFIG — all timing derives from real timestamps.
+     TIME_SCALE is 1: everything runs in TRUE real time.
+     (6h full stat decay, 24h daily reward, sleep +1%/10min,
+     crops from 10 minutes up to 24 hours. Progress continues
+     while the tab is closed thanks to timestamp catch-up.)
+     ================================================================ */
+  const TIME_SCALE = 1;
+  const FULL_DECAY_MS = 6 * 3600 * 1000;             // 100% -> 0% over 6 simulated hours
+  const DECAY_PCT_PER_SIM_MS = 100 / FULL_DECAY_MS;
+  const SLEEP_REGEN_PCT_PER_SIM_MS = 1 / (10 * 60 * 1000); // 1% per 10 simulated minutes
+  const SLEEP_SIDE_DECAY_FACTOR = 0.5;               // clean/happy decay slower while asleep
+  const DAILY_COOLDOWN_REAL_MS = (24 * 3600 * 1000) / TIME_SCALE;
+
+  const ACTION_ENERGY_COST = 10;
+  const FEED_ENERGY_BASE = 15;
+  const AD_ENERGY_RESTORE = 50;
+  const AD_DURATION_MS = 5000;
+
+  const DAILY_REWARD_TOKENS = 100;
+  const DAILY_STAT_THRESHOLD = 70;
+  const MAX_LEVEL = 60;
+  const EVOLVE_LEVELS = [5, 20, 40, 60];
+  const SKILL_UNLOCK_EVERY = 5;
+  const MAX_SKILLS = 4;
+  const HARVEST_YIELD = 2;
+  const MAX_MY_LISTINGS = 5;
+  const NPC_BOARD_SIZE = 8;
+
+  const PLOT_COUNT = 8;
+  const PLOT_UNLOCK_LEVELS = [1, 1, 1, 1, 8, 15, 25, 40];
+
+  const TICK_MS = 1000;
+  const NPC_ROTATE_MS = 18000;
+  const SALE_CHECK_MS = 8000;
+  const CHAT_MSG_MS = 6000;
+  const LEADERBOARD_DRIFT_MS = 40000;
+  const AUTOSAVE_MS = 5000;
+
+  const SAVE_KEY = 'monsterMeadowSave_v1';
+
+  /* ================================================================
+     STATIC DATA
+     ================================================================ */
+  const STAGES = [
+    { name: 'Novice', minLevel: 1,  form: 0, size: 3.4 },
+    { name: 'Adept',  minLevel: 5,  form: 1, size: 4.4 },
+    { name: 'Elder',  minLevel: 20, form: 1, size: 5.6, aura: 'aura-elder' },
+    { name: 'Mythic', minLevel: 40, form: 2, size: 6.6, aura: 'aura-mythic' },
+    { name: 'Primal', minLevel: 60, form: 2, size: 8.0, aura: 'aura-primal', crown: true }
+  ];
+
+  // 50 species — [novice form, adept/elder form, mythic/primal form]
+  const MONSTERS = [
+    ['Chickle','🐣','🐤','🦅'], ['Flutter','🐛','🦋','🦚'], ['Pupkin','🐶','🐕','🐺'],
+    ['Kitzy','🐱','🐈','🐆'], ['Squeak','🐭','🐹','🐿️'], ['Bunbop','🐰','🐇','🦌'],
+    ['Foxie','🦊','🦝','🐅'], ['Beary','🧸','🐻','🐻‍❄️'], ['Pandette','🐼','🐨','🦍'],
+    ['Tadpo','🐟','🐸','🐊'], ['Ducky','🐥','🦆','🦢'], ['Owlet','🐦','🦉','🦅'],
+    ['Piggle','🐷','🐖','🐗'], ['Moocho','🐮','🐄','🐃'], ['Lamby','🐑','🐏','🐐'],
+    ['Trotty','🐴','🐎','🦄'], ['Slithy','🪱','🐍','🐉'], ['Shelly','🐌','🐢','🦕'],
+    ['Lizzy','🦎','🐊','🦖'], ['Inky','🦑','🐙','👾'], ['Crabby','🦐','🦀','🦞'],
+    ['Puffy','🐠','🐡','🦈'], ['Finny','🐟','🐬','🐳'], ['Sealy','🦭','🦦','🐋'],
+    ['Buzzby','🐝','🐞','🦋'], ['Batsy','🦇','🦅','🐲'], ['Pengu','🐣','🐧','🦢'],
+    ['Flamby','🐤','🦩','🦚'], ['Parry','🐦','🦜','🦩'], ['Camey','🦙','🐪','🐫'],
+    ['Ziggy','🦓','🐎','🦄'], ['Ellie','🐘','🦛','🦏'], ['Giraffy','🐴','🦒','🦕'],
+    ['Roo','🐰','🦘','🦌'], ['Koaly','🐨','🐼','🐻'], ['Sloou','🦥','🐒','🦧'],
+    ['Monky','🐒','🐵','🦍'], ['Hedgy','🦔','🐿️','🦡'], ['Otty','🦦','🦭','🐬'],
+    ['Skunky','🦨','🦝','🐺'], ['Ghosty','👻','🎃','👾'], ['Sparky','⚡','🔥','🐉'],
+    ['Droplet','💧','🌊','🐋'], ['Leafling','🌱','🍀','🌵'], ['Flamey','🔥','☄️','🐲'],
+    ['Rocky','🪨','⛰️','🗿'], ['Cloudy','☁️','🌪️','⛈️'], ['Starly','⭐','🌟','💫'],
+    ['Moonpie','🌙','🌛','🌕'], ['Gemmy','💎','🔮','👑']
+  ];
+
+  const SKILLS = [
+    { id:'tackle',  name:'Tackle',       emoji:'💥', kind:'atk',   power:12, cost:5 },
+    { id:'scratch', name:'Scratch',      emoji:'🐾', kind:'atk',   power:14, cost:6 },
+    { id:'bubble',  name:'Bubble Pop',   emoji:'🫧', kind:'atk',   power:13, cost:6 },
+    { id:'bite',    name:'Bite',         emoji:'😬', kind:'atk',   power:16, cost:8 },
+    { id:'gust',    name:'Gust',         emoji:'🌪️', kind:'atk',   power:16, cost:8 },
+    { id:'splash',  name:'Splash Smack', emoji:'💦', kind:'atk',   power:15, cost:8 },
+    { id:'vine',    name:'Vine Whip',    emoji:'🌿', kind:'atk',   power:17, cost:9 },
+    { id:'ember',   name:'Ember',        emoji:'🔥', kind:'atk',   power:18, cost:10 },
+    { id:'ice',     name:'Icy Shard',    emoji:'❄️', kind:'atk',   power:19, cost:11 },
+    { id:'rock',    name:'Rock Toss',    emoji:'🪨', kind:'atk',   power:20, cost:12 },
+    { id:'heart',   name:'Heart Strike', emoji:'💘', kind:'atk',   power:20, cost:12 },
+    { id:'shadow',  name:'Shadow Sneak', emoji:'🌑', kind:'atk',   power:21, cost:13 },
+    { id:'jolt',    name:'Thunder Jolt', emoji:'⚡', kind:'atk',   power:22, cost:14 },
+    { id:'leaf',    name:'Leaf Blade',   emoji:'🍃', kind:'atk',   power:23, cost:15 },
+    { id:'aqua',    name:'Aqua Jet',     emoji:'🌊', kind:'atk',   power:24, cost:16 },
+    { id:'flare',   name:'Flame Burst',  emoji:'🎇', kind:'atk',   power:25, cost:17 },
+    { id:'star',    name:'Star Beam',    emoji:'🌟', kind:'atk',   power:26, cost:18 },
+    { id:'boulder', name:'Boulder Bash', emoji:'⛰️', kind:'atk',   power:27, cost:19 },
+    { id:'moon',    name:'Moon Blast',   emoji:'🌙', kind:'atk',   power:28, cost:20 },
+    { id:'dragon',  name:'Dragon Rush',  emoji:'🐉', kind:'atk',   power:30, cost:22 },
+    { id:'nuzzle',  name:'Nuzzle Heal',  emoji:'💖', kind:'heal',  power:22, cost:10 },
+    { id:'berry',   name:'Berry Munch',  emoji:'🍓', kind:'heal',  power:30, cost:14 },
+    { id:'powerup', name:'Power Up',     emoji:'💪', kind:'buff',  power:0,  cost:10 },
+    { id:'harden',  name:'Harden',       emoji:'🛡️', kind:'guard', power:0,  cost:10 }
+  ];
+
+  const MIN = 60 * 1000, HOUR = 60 * MIN;
+  const SEEDS = [
+    { id:'turnip',    name:'Turnip',     emoji:'🥬', cost:8,   growMs:10 * MIN,  hunger:12,  sell:6,   reqLevel:1 },
+    { id:'carrot',    name:'Carrot',     emoji:'🥕', cost:15,  growMs:30 * MIN,  hunger:20,  sell:12,  reqLevel:3 },
+    { id:'berryfruit',name:'Berry',      emoji:'🍓', cost:30,  growMs:1 * HOUR,  hunger:32,  sell:24,  reqLevel:5 },
+    { id:'corn',      name:'Gold Corn',  emoji:'🌽', cost:60,  growMs:3 * HOUR,  hunger:50,  sell:48,  reqLevel:10 },
+    { id:'melon',     name:'Melon',      emoji:'🍈', cost:120, growMs:8 * HOUR,  hunger:80,  sell:95,  reqLevel:20 },
+    { id:'starfruit', name:'Starfruit',  emoji:'⭐', cost:250, growMs:24 * HOUR, hunger:100, sell:210, reqLevel:35 }
+  ];
+
+  const FAKE_PLAYERS = [
+    { name:'MossyMina',   avatar:'🐸', speciesId:9,  level:34, tokens:2140 },
+    { name:'PixelPaw',    avatar:'🐾', speciesId:2,  level:51, tokens:4820 },
+    { name:'BerryBoss',   avatar:'🍓', speciesId:24, level:12, tokens:640 },
+    { name:'SkyKnight',   avatar:'☁️', speciesId:46, level:44, tokens:3310 },
+    { name:'ChonkyCat',   avatar:'🐱', speciesId:3,  level:27, tokens:1505 },
+    { name:'LunaLoot',    avatar:'🌙', speciesId:48, level:60, tokens:9999 },
+    { name:'TurboTurnip', avatar:'🥬', speciesId:43, level:8,  tokens:310 },
+    { name:'DasherDan',   avatar:'💨', speciesId:6,  level:19, tokens:980 },
+    { name:'GiggleGem',   avatar:'💎', speciesId:49, level:38, tokens:2650 },
+    { name:'NoodleNia',   avatar:'🍜', speciesId:16, level:22, tokens:1210 }
+  ];
+
+  const CHAT_TEMPLATES = [
+    '{p} just hatched a {mon}! so cute 😍',
+    'selling {crop} cheap on the board, come look!! 🛒',
+    'anyone wanna battle? 3 win streak over here 😎',
+    'my {mon} just evolved and I\'M CRYING ✨😭',
+    'who keeps buying all the ⭐ Starfruit lol',
+    'lost to {p} again... rematch tonight 🔥',
+    'tip: feed your pet before battles, energy matters! ⚡',
+    '{p} just reached Elder stage!! congrats 🎉',
+    'trading 2 🍈 melons for 1 ⭐ starfruit, DM me',
+    'this game is so cute I can\'t stop playing 🥹',
+    'gg {p}, that Moon Blast was BRUTAL 🌙',
+    'claimed my daily 100 tokens 🪙 easy money',
+    'my crops grew while I slept, farm life is good 🌾',
+    '{p} is #1 on the leaderboard?? insane',
+    'anyone else\'s pet refuse to wake up 😂💤',
+    'just watched an ad and my corn grew instantly, wild 📺',
+    'my {mon} learned Dragon Rush, arena here I come 🐉',
+    'petition to make the {crop} grow faster 🙏'
+  ];
+
+  const NPC_SELLERS = ['🐰 Bella', '🦊 Max', '🐻 Coco', '🐤 Pip', '🐸 Hopper', '🐱 Mochi', '🦝 Bandit', '🐹 Nibbles'];
+
+  /* ================================================================
+     UTILS
+     ================================================================ */
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const clampPct = (v) => clamp(v, 0, 100);
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const randInt = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const seedById = (id) => SEEDS.find((s) => s.id === id);
+  const skillById = (id) => SKILLS.find((s) => s.id === id);
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  function fmtCountdown(ms) {
+    const total = Math.ceil(ms / 1000);
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    if (h > 0) return `${h}h ${m}m`;
+    if (m > 0) return `${m}m ${s}s`;
+    return `${s}s`;
+  }
+
+  function toast(msg, kind) {
+    const el = document.createElement('div');
+    el.className = 'toast' + (kind ? ' ' + kind : '');
+    el.textContent = msg;
+    $('toasts').appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+  }
+
+  function floatEmoji(emoji) {
+    const scene = $('pet-scene');
+    const span = document.createElement('span');
+    span.className = 'float-emoji';
+    span.textContent = emoji;
+    span.style.left = (35 + Math.random() * 30) + '%';
+    span.style.top = '38%';
+    scene.appendChild(span);
+    setTimeout(() => span.remove(), 1300);
+  }
+
+  function petBounce() {
+    const wrap = document.querySelector('#pet-sprite-slot .sprite-wrap');
+    if (!wrap) return;
+    wrap.classList.remove('bounce');
+    void wrap.offsetWidth;
+    wrap.classList.add('bounce');
+  }
+
+  /* ================================================================
+     STATE (localStorage-backed)
+     ================================================================ */
+  let state = null;
+  let listingIdCounter = 0;
+  let selectedSeedId = null;
+  let battle = null;           // transient, not persisted
+  let eventQueue = [];         // level-up events awaiting modals
+  let modalBusy = false;
+
+  function defaultState() {
+    return {
+      version: 1,
+      createdAt: Date.now(),
+      tokens: 150,
+      pet: {
+        speciesId: randInt(0, MONSTERS.length - 1),
+        name: null,
+        level: 1,
+        exp: 0,
+        stats: { hunger: 90, clean: 90, happy: 90, sleep: 90 },
+        energy: 100,
+        sleeping: false,
+        skills: [],
+        lastTick: Date.now(),
+        lastDailyClaim: 0
+      },
+      seeds: { turnip: 3 },
+      crops: { turnip: 2 },
+      plots: Array.from({ length: PLOT_COUNT }, () => null),
+      myListings: [],
+      npcListings: [],
+      isNew: true
+    };
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    } catch (e) {
+      /* storage may be unavailable in some embeds — game still runs in-memory */
+    }
+  }
+
+  function load() {
+    let raw = null;
+    try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { /* ignore */ }
+    if (!raw) {
+      state = defaultState();
+      const species = MONSTERS[state.pet.speciesId];
+      state.pet.name = species[0];
+      state.pet.skills = [pick(SKILLS).id];
+      let second = pick(SKILLS).id;
+      while (second === state.pet.skills[0]) second = pick(SKILLS).id;
+      state.pet.skills.push(second);
+      save();
+      return true; // fresh account
+    }
+    try {
+      state = Object.assign(defaultState(), JSON.parse(raw));
+      state.isNew = false;
+    } catch (e) {
+      state = defaultState();
+    }
+    return false;
+  }
+
+  /* ================================================================
+     PET CORE — timestamp-driven simulation
+     ================================================================ */
+  function stageForLevel(level) {
+    for (let i = STAGES.length - 1; i >= 0; i--) {
+      if (level >= STAGES[i].minLevel) return STAGES[i];
+    }
+    return STAGES[0];
+  }
+
+  // Generated art pack (Nano Banana): monster-sprites/m{species}_s{stage}.png.
+  // If the pack (or a single file) is missing, we fall back to emoji sprites.
+  const SPRITE_DIR = 'monster-sprites';
+  const STAGE_IMG_HEIGHTS = [72, 96, 124, 150, 180];
+  let spriteImagesAvailable = false;
+
+  function detectSpritePack() {
+    const probe = new Image();
+    probe.onload = () => {
+      spriteImagesAvailable = true;
+      renderPet();
+      if (battle) renderBattle();
+    };
+    probe.src = `${SPRITE_DIR}/m0_s0.png`;
+  }
+
+  // img error events don't bubble, so catch them in the capture phase
+  // and swap the broken image for its emoji fallback.
+  document.addEventListener('error', (e) => {
+    const img = e.target;
+    if (img.tagName === 'IMG' && img.dataset && img.dataset.fb) {
+      const span = document.createElement('span');
+      span.className = img.className.replace('sprite-img', '').trim();
+      span.style.display = 'inline-block';
+      span.textContent = img.dataset.fb;
+      img.replaceWith(span);
+    }
+  }, true);
+
+  function spriteHtml(speciesId, level, moodClass, extraStyle) {
+    const stage = stageForLevel(level);
+    const stageIdx = STAGES.indexOf(stage);
+    const emoji = MONSTERS[speciesId][stage.form + 1];
+    const aura = stage.aura || '';
+    const crown = stage.crown ? '<span class="crown">👑</span>' : '';
+    const body = spriteImagesAvailable
+      ? `<img class="sprite-img ${aura}" src="${SPRITE_DIR}/m${speciesId}_s${stageIdx}.png"` +
+        ` style="height:${STAGE_IMG_HEIGHTS[stageIdx]}px" data-fb="${emoji}" alt="${MONSTERS[speciesId][0]}">`
+      : `<span class="${aura}" style="display:inline-block">${emoji}</span>`;
+    return `<span class="sprite-wrap ${moodClass || ''}" style="font-size:${stage.size}rem; ${extraStyle || ''}">` +
+           body + crown + `</span>`;
+  }
+
+  // Applies decay / sleep regen for the elapsed real time. Works for 1s ticks
+  // and equally for hours of offline time, because everything is rate * elapsed.
+  function applyTimeProgress() {
+    const now = Date.now();
+    const pet = state.pet;
+    const elapsedReal = Math.max(0, now - pet.lastTick);
+    pet.lastTick = now;
+    const simMs = elapsedReal * TIME_SCALE;
+    const decay = simMs * DECAY_PCT_PER_SIM_MS;
+    const s = pet.stats;
+
+    if (pet.sleeping) {
+      const regen = simMs * SLEEP_REGEN_PCT_PER_SIM_MS;
+      s.sleep = clampPct(s.sleep + regen);
+      pet.energy = clampPct(pet.energy + regen);
+      s.hunger = clampPct(s.hunger - decay);
+      s.clean = clampPct(s.clean - decay * SLEEP_SIDE_DECAY_FACTOR);
+      s.happy = clampPct(s.happy - decay * SLEEP_SIDE_DECAY_FACTOR);
+      if (s.sleep >= 100) {
+        pet.sleeping = false;
+        toast(`⏰ ${pet.name} woke up fully rested!`);
+      }
+    } else {
+      s.hunger = clampPct(s.hunger - decay);
+      s.clean = clampPct(s.clean - decay);
+      s.happy = clampPct(s.happy - decay);
+      s.sleep = clampPct(s.sleep - decay);
+    }
+  }
+
+  function expToNext(level) { return 20 + level * 12; }
+
+  function grantExp(amount) {
+    const pet = state.pet;
+    if (pet.level >= MAX_LEVEL) return;
+    pet.exp += amount;
+    while (pet.level < MAX_LEVEL && pet.exp >= expToNext(pet.level)) {
+      pet.exp -= expToNext(pet.level);
+      pet.level += 1;
+      onLevelUp(pet.level);
+    }
+    if (pet.level >= MAX_LEVEL) pet.exp = 0;
+    renderHud();
+    save();
+  }
+
+  function onLevelUp(newLevel) {
+    toast(`🎉 ${state.pet.name} reached Level ${newLevel}!`, 'reward');
+    const plotIdx = PLOT_UNLOCK_LEVELS.indexOf(newLevel);
+    if (plotIdx !== -1) toast(`🔓 Farm plot #${plotIdx + 1} unlocked!`, 'reward');
+
+    if (EVOLVE_LEVELS.includes(newLevel)) {
+      eventQueue.push({ type: 'evolve', level: newLevel });
+    }
+    if (newLevel % SKILL_UNLOCK_EVERY === 0) {
+      const unknown = SKILLS.filter((sk) => !state.pet.skills.includes(sk.id));
+      if (unknown.length > 0) eventQueue.push({ type: 'skill', skillId: pick(unknown).id });
+    }
+    processEventQueue();
+  }
+
+  // Higher level = bigger appetite: the same food fills less of the bar.
+  function feedEfficiency() { return 100 / (100 + (state.pet.level - 1) * 8); }
+
+  function spendEnergy(label) {
+    const pet = state.pet;
+    if (pet.sleeping) {
+      toast(`💤 ${pet.name} is sleeping — no ${label} right now!`, 'bad');
+      return false;
+    }
+    if (pet.energy < ACTION_ENERGY_COST) {
+      toast('😴 Too tired! Feed your pet or let it sleep.', 'bad');
+      return false;
+    }
+    pet.energy = clampPct(pet.energy - ACTION_ENERGY_COST);
+    return true;
+  }
+
+  function feedCrop(cropId) {
+    const pet = state.pet;
+    if (pet.sleeping) { toast(`💤 ${pet.name} is sleeping!`, 'bad'); return; }
+    if (!state.crops[cropId] || state.crops[cropId] <= 0) return;
+    const seed = seedById(cropId);
+    state.crops[cropId] -= 1;
+    if (state.crops[cropId] <= 0) delete state.crops[cropId];
+    pet.stats.hunger = clampPct(pet.stats.hunger + seed.hunger * feedEfficiency());
+    pet.energy = clampPct(pet.energy + FEED_ENERGY_BASE + SEEDS.indexOf(seed) * 4);
+    petBounce();
+    floatEmoji(seed.emoji);
+    floatEmoji('😋');
+    grantExp(3);
+    renderPet(); renderHud(); renderMarketSellOptions();
+    save();
+  }
+
+  function cleanPet() {
+    if (!spendEnergy('cleaning')) return;
+    state.pet.stats.clean = clampPct(state.pet.stats.clean + 35);
+    petBounce(); floatEmoji('🫧'); floatEmoji('✨');
+    grantExp(4);
+    renderPet(); renderHud(); save();
+  }
+
+  function playWithPet() {
+    if (!spendEnergy('playing')) return;
+    state.pet.stats.happy = clampPct(state.pet.stats.happy + 30);
+    state.pet.stats.sleep = clampPct(state.pet.stats.sleep - 5);
+    petBounce(); floatEmoji('⚽'); floatEmoji('🎉');
+    grantExp(5);
+    renderPet(); renderHud(); save();
+  }
+
+  function toggleSleep() {
+    const pet = state.pet;
+    pet.sleeping = !pet.sleeping;
+    toast(pet.sleeping ? `🌙 Shhh… ${pet.name} is sleeping` : `⏰ ${pet.name} woke up!`);
+    renderPet(); save();
+  }
+
+  function dailyStatus() {
+    const remaining = state.pet.lastDailyClaim + DAILY_COOLDOWN_REAL_MS - Date.now();
+    const allGood = Object.values(state.pet.stats).every((v) => v > DAILY_STAT_THRESHOLD);
+    return { onCooldown: remaining > 0, remaining, allGood };
+  }
+
+  function claimDaily() {
+    const st = dailyStatus();
+    if (st.onCooldown) { toast(`⏳ Come back in ${fmtCountdown(st.remaining)}!`, 'bad'); return; }
+    if (!st.allGood) { toast(`Keep every stat above ${DAILY_STAT_THRESHOLD}% to claim!`, 'bad'); return; }
+    state.pet.lastDailyClaim = Date.now();
+    state.tokens += DAILY_REWARD_TOKENS;
+    toast(`🎁 Daily reward: +${DAILY_REWARD_TOKENS} tokens!`, 'reward');
+    floatEmoji('🪙');
+    renderHud(); renderPet(); save();
+  }
+
+  /* ================================================================
+     FARM
+     ================================================================ */
+  function unlockedPlotCount() {
+    return PLOT_UNLOCK_LEVELS.filter((lv) => state.pet.level >= lv).length;
+  }
+
+  function handlePlotClick(index) {
+    if (index >= unlockedPlotCount()) {
+      toast(`🔒 Unlocks at level ${PLOT_UNLOCK_LEVELS[index]}!`, 'bad');
+      return;
+    }
+    const plot = state.plots[index];
+    if (plot === null) return plantAt(index);
+
+    const seed = seedById(plot.seedId);
+    if (Date.now() - plot.plantedAt < seed.growMs) return; // still growing
+    if (!spendEnergy('harvesting')) return;
+    state.plots[index] = null;
+    state.crops[plot.seedId] = (state.crops[plot.seedId] || 0) + HARVEST_YIELD;
+    toast(`${seed.emoji} Harvested ${HARVEST_YIELD}× ${seed.name}!`);
+    grantExp(8 + SEEDS.indexOf(seed) * 7);
+    renderFarm(); renderHud(); renderFoodTray(); renderMarketSellOptions(); save();
+  }
+
+  function plantAt(index) {
+    if (!selectedSeedId) { toast('Pick a seed from your bag first! 🎒', 'bad'); return; }
+    const seed = seedById(selectedSeedId);
+    if ((state.seeds[selectedSeedId] || 0) <= 0) { toast('No more of that seed!', 'bad'); return; }
+    if (state.pet.level < seed.reqLevel) { toast(`Needs pet level ${seed.reqLevel}!`, 'bad'); return; }
+    if (!spendEnergy('planting')) return;
+    state.seeds[selectedSeedId] -= 1;
+    if (state.seeds[selectedSeedId] <= 0) delete state.seeds[selectedSeedId];
+    state.plots[index] = { seedId: selectedSeedId, plantedAt: Date.now() };
+    toast(`🌱 ${seed.name} planted!`);
+    renderFarm(); renderSeedTray(); renderHud(); save();
+  }
+
+  function instantGrowAll() {
+    let grew = 0;
+    state.plots.forEach((plot) => {
+      if (!plot) return;
+      const seed = seedById(plot.seedId);
+      if (Date.now() - plot.plantedAt < seed.growMs) {
+        plot.plantedAt = Date.now() - seed.growMs;
+        grew += 1;
+      }
+    });
+    if (grew > 0) toast(`⚡ ${grew} crop${grew > 1 ? 's' : ''} instantly grown!`, 'reward');
+    else toast('Nothing is growing right now!', 'bad');
+    renderFarm(); save();
+  }
+
+  /* ================================================================
+     MARKET
+     ================================================================ */
+  function buySeed(seedId) {
+    const seed = seedById(seedId);
+    if (state.pet.level < seed.reqLevel) { toast(`Needs pet level ${seed.reqLevel}!`, 'bad'); return; }
+    if (state.tokens < seed.cost) { toast('Not enough tokens! 🥲', 'bad'); return; }
+    state.tokens -= seed.cost;
+    state.seeds[seedId] = (state.seeds[seedId] || 0) + 1;
+    toast(`${seed.emoji} Bought a ${seed.name} seed!`);
+    renderHud(); renderSeedTray(); save();
+  }
+
+  function makeNpcListing() {
+    listingIdCounter += 1;
+    const seed = pick(SEEDS);
+    const price = Math.max(2, Math.round(seed.sell * (0.75 + Math.random() * 0.6)));
+    return { id: 'n' + listingIdCounter, seller: pick(NPC_SELLERS), seedId: seed.id, price };
+  }
+
+  function rotateNpcBoard() {
+    if (state.npcListings.length >= NPC_BOARD_SIZE) state.npcListings.shift();
+    state.npcListings.push(makeNpcListing());
+    renderNpcBoard(); save();
+  }
+
+  function buyNpcListing(id) {
+    const idx = state.npcListings.findIndex((l) => l.id === id);
+    if (idx === -1) return;
+    const listing = state.npcListings[idx];
+    if (state.tokens < listing.price) { toast('Not enough tokens! 🥲', 'bad'); return; }
+    const seed = seedById(listing.seedId);
+    state.tokens -= listing.price;
+    state.npcListings.splice(idx, 1);
+    state.npcListings.push(makeNpcListing());
+    state.crops[listing.seedId] = (state.crops[listing.seedId] || 0) + 1;
+    toast(`Bought ${seed.emoji} ${seed.name} from ${listing.seller}!`);
+    renderHud(); renderNpcBoard(); renderFoodTray(); renderMarketSellOptions(); save();
+  }
+
+  function listCropForSale() {
+    const cropId = $('sell-crop-select').value;
+    const price = parseInt($('sell-price').value, 10);
+    if (!cropId) { toast('Nothing to sell — harvest some crops! 🌾', 'bad'); return; }
+    if (isNaN(price) || price < 1 || price > 999) { toast('Price must be 1–999', 'bad'); return; }
+    if ((state.crops[cropId] || 0) <= 0) { toast('You are out of that crop!', 'bad'); return; }
+    if (state.myListings.length >= MAX_MY_LISTINGS) { toast(`Max ${MAX_MY_LISTINGS} listings!`, 'bad'); return; }
+    listingIdCounter += 1;
+    state.crops[cropId] -= 1;
+    if (state.crops[cropId] <= 0) delete state.crops[cropId];
+    state.myListings.push({ id: 'm' + listingIdCounter, cropId, price });
+    toast(`📣 Listed ${seedById(cropId).emoji} for ${price} 🪙`);
+    renderMyListings(); renderFoodTray(); renderMarketSellOptions(); save();
+  }
+
+  function cancelMyListing(id) {
+    const idx = state.myListings.findIndex((l) => l.id === id);
+    if (idx === -1) return;
+    const listing = state.myListings[idx];
+    state.myListings.splice(idx, 1);
+    state.crops[listing.cropId] = (state.crops[listing.cropId] || 0) + 1;
+    toast('Listing cancelled, crop returned!');
+    renderMyListings(); renderFoodTray(); renderMarketSellOptions(); save();
+  }
+
+  function saleProbability(price, value) {
+    const ratio = price / value;
+    if (ratio <= 0.8) return 0.55;
+    if (ratio <= 1.0) return 0.35;
+    if (ratio <= 1.3) return 0.18;
+    if (ratio <= 1.7) return 0.07;
+    return 0.02;
+  }
+
+  function saleCheckTick() {
+    let sold = false;
+    for (let i = state.myListings.length - 1; i >= 0; i--) {
+      const listing = state.myListings[i];
+      const value = seedById(listing.cropId).sell;
+      if (Math.random() < saleProbability(listing.price, value)) {
+        state.myListings.splice(i, 1);
+        state.tokens += listing.price;
+        sold = true;
+        toast(`💰 ${pick(FAKE_PLAYERS).name} bought your ${seedById(listing.cropId).emoji} for ${listing.price} 🪙!`, 'reward');
+      }
+    }
+    if (sold) { renderHud(); renderMyListings(); save(); }
+  }
+
+  /* ================================================================
+     BATTLE
+     ================================================================ */
+  function makeFighter(name, speciesId, level, skillIds) {
+    const maxHp = 40 + level * 6;
+    const maxEn = Math.min(100, 40 + level * 2);
+    return { name, speciesId, level, hp: maxHp, maxHp, en: maxEn, maxEn, skills: skillIds, atkTurns: 0, defTurns: 0 };
+  }
+
+  function startQueue() {
+    if (battle) return;
+    if (state.pet.sleeping) { toast(`💤 ${state.pet.name} is sleeping!`, 'bad'); return; }
+    if (state.pet.energy < ACTION_ENERGY_COST) { toast('😴 Too tired to battle!', 'bad'); return; }
+    state.pet.energy -= ACTION_ENERGY_COST;
+    renderHud(); save();
+
+    $('battle-idle').classList.add('hidden');
+    $('battle-result').classList.add('hidden');
+    $('battle-search').classList.remove('hidden');
+    const flavor = ['Searching for an opponent…', 'Pinging trainers worldwide…', 'Found someone… connecting!'];
+    let i = 0;
+    const searchTimer = setInterval(() => {
+      i += 1;
+      if (i < flavor.length) $('search-text').textContent = flavor[i];
+    }, 1200);
+
+    setTimeout(() => {
+      clearInterval(searchTimer);
+      beginBattle();
+    }, randInt(2500, 4200));
+  }
+
+  function beginBattle() {
+    const pet = state.pet;
+    const rival = pick(FAKE_PLAYERS);
+    const foeLevel = clamp(pet.level + randInt(-3, 3), 1, MAX_LEVEL);
+    const foeSkillPool = SKILLS.filter((sk) => sk.kind === 'atk');
+    const foeSkills = [];
+    while (foeSkills.length < 4) {
+      const s = pick(foeLevel > 15 ? SKILLS : foeSkillPool).id;
+      if (!foeSkills.includes(s)) foeSkills.push(s);
+    }
+    battle = {
+      me: makeFighter(pet.name, pet.speciesId, pet.level, pet.skills.slice()),
+      foe: makeFighter(rival.name, randInt(0, MONSTERS.length - 1), foeLevel, foeSkills),
+      busy: false,
+      log: []
+    };
+    $('battle-search').classList.add('hidden');
+    $('battle-arena').classList.remove('hidden');
+    logBattle(`⚔️ Battle start! ${battle.me.name} vs ${battle.foe.name}'s monster!`);
+    renderBattle();
+  }
+
+  function logBattle(msg) {
+    battle.log.unshift(msg);
+    if (battle.log.length > 20) battle.log.pop();
+    const el = $('battle-log');
+    el.innerHTML = battle.log.map((m) => `<div>• ${escapeHtml(m)}</div>`).join('');
+  }
+
+  function damageOf(attacker, defender, skill) {
+    let dmg = (skill.power + attacker.level * 1.2) * (0.85 + Math.random() * 0.3);
+    if (attacker.atkTurns > 0) dmg *= 1.3;
+    if (defender.defTurns > 0) dmg *= 0.65;
+    return Math.max(1, Math.round(dmg));
+  }
+
+  function useSkill(actor, target, skill, actorLabel) {
+    actor.en -= skill.cost;
+    if (skill.kind === 'atk') {
+      if (Math.random() < 0.08) {
+        logBattle(`${actorLabel} used ${skill.emoji} ${skill.name}… it missed! 💨`);
+        return;
+      }
+      const dmg = damageOf(actor, target, skill);
+      target.hp = Math.max(0, target.hp - dmg);
+      logBattle(`${actorLabel} used ${skill.emoji} ${skill.name} — ${dmg} damage!`);
+      const spriteEl = target === battle.foe ? $('foe-battle-sprite') : $('me-battle-sprite');
+      spriteEl.classList.remove('shake'); void spriteEl.offsetWidth; spriteEl.classList.add('shake');
+    } else if (skill.kind === 'heal') {
+      const amount = Math.round(skill.power + actor.level * 0.8);
+      actor.hp = Math.min(actor.maxHp, actor.hp + amount);
+      logBattle(`${actorLabel} used ${skill.emoji} ${skill.name} — healed ${amount} HP! 💕`);
+    } else if (skill.kind === 'buff') {
+      actor.atkTurns = 3;
+      logBattle(`${actorLabel} used ${skill.emoji} ${skill.name} — attack raised for 3 turns!`);
+    } else if (skill.kind === 'guard') {
+      actor.defTurns = 3;
+      logBattle(`${actorLabel} used ${skill.emoji} ${skill.name} — defense raised for 3 turns!`);
+    }
+  }
+
+  function endOfAction(actor) {
+    if (actor.atkTurns > 0) actor.atkTurns -= 1;
+    if (actor.defTurns > 0) actor.defTurns -= 1;
+    actor.en = Math.min(actor.maxEn, actor.en + 8);
+  }
+
+  function playerMove(skillId) {
+    if (!battle || battle.busy) return;
+    const skill = skillById(skillId);
+    if (battle.me.en < skill.cost) { toast('Not enough battle energy — Rest!', 'bad'); return; }
+    battle.busy = true;
+    useSkill(battle.me, battle.foe, skill, `${battle.me.name}`);
+    endOfAction(battle.me);
+    renderBattle();
+    if (battle.foe.hp <= 0) return finishBattle(true);
+    setTimeout(foeTurn, 900);
+  }
+
+  function playerRest() {
+    if (!battle || battle.busy) return;
+    battle.busy = true;
+    battle.me.en = Math.min(battle.me.maxEn, battle.me.en + 15);
+    logBattle(`${battle.me.name} takes a breather… +15 ⚡`);
+    endOfAction(battle.me);
+    renderBattle();
+    setTimeout(foeTurn, 900);
+  }
+
+  function foeTurn() {
+    if (!battle) return;
+    const foe = battle.foe;
+    const affordable = foe.skills.map(skillById).filter((sk) => sk.cost <= foe.en);
+    const heals = affordable.filter((sk) => sk.kind === 'heal');
+    let skill = null;
+    if (foe.hp < foe.maxHp * 0.35 && heals.length > 0) skill = pick(heals);
+    else {
+      const attacks = affordable.filter((sk) => sk.kind !== 'heal');
+      if (attacks.length > 0) skill = pick(attacks);
+    }
+    if (skill) {
+      useSkill(foe, battle.me, skill, `${foe.name}'s monster`);
+    } else {
+      foe.en = Math.min(foe.maxEn, foe.en + 15);
+      logBattle(`${foe.name}'s monster rests… +15 ⚡`);
+    }
+    endOfAction(foe);
+    battle.busy = false;
+    renderBattle();
+    if (battle.me.hp <= 0) return finishBattle(false);
+  }
+
+  function finishBattle(won) {
+    const foe = battle.foe;
+    $('battle-arena').classList.add('hidden');
+    $('battle-result').classList.remove('hidden');
+    $('result-emoji').textContent = won ? '🏆' : '😵';
+    $('result-title').textContent = won ? 'Victory!' : 'Defeat…';
+    if (won) {
+      const tokens = 20 + foe.level * 2;
+      const exp = 20 + foe.level * 4;
+      state.tokens += tokens;
+      state.pet.stats.happy = clampPct(state.pet.stats.happy + 5);
+      $('result-detail').textContent = `You beat ${foe.name}! +${tokens} 🪙 and +${exp} EXP`;
+      grantExp(exp);
+    } else {
+      state.pet.stats.happy = clampPct(state.pet.stats.happy - 5);
+      $('result-detail').textContent = `${foe.name} was too strong… +10 EXP for trying!`;
+      grantExp(10);
+    }
+    battle = null;
+    renderHud(); renderPet(); save();
+  }
+
+  function renderBattle() {
+    if (!battle) return;
+    const { me, foe } = battle;
+    $('foe-name').textContent = `${foe.name}'s ${MONSTERS[foe.speciesId][0]} (Lv ${foe.level})`;
+    $('me-name').textContent = `${me.name} (Lv ${me.level})`;
+    $('foe-hp-text').textContent = `${me ? foe.hp : 0} / ${foe.maxHp} HP`;
+    $('me-hp-text').textContent = `${me.hp} / ${me.maxHp} HP`;
+    $('foe-hp-bar').style.width = (foe.hp / foe.maxHp * 100) + '%';
+    $('me-hp-bar').style.width = (me.hp / me.maxHp * 100) + '%';
+    $('foe-en-bar').style.width = (foe.en / foe.maxEn * 100) + '%';
+    $('me-en-bar').style.width = (me.en / me.maxEn * 100) + '%';
+    $('foe-en-text').textContent = `${foe.en} / ${foe.maxEn}`;
+    $('me-en-text').textContent = `${me.en} / ${me.maxEn}`;
+    $('me-battle-sprite').innerHTML = spriteHtml(me.speciesId, me.level, '', 'font-size:4rem');
+    $('foe-battle-sprite').innerHTML = spriteHtml(foe.speciesId, foe.level, '', 'font-size:4rem; transform:scaleX(-1); display:inline-block;');
+    $('me-battle-tag').textContent = me.atkTurns > 0 ? '💪 boosted' : (me.defTurns > 0 ? '🛡️ guarded' : 'You');
+    $('foe-battle-tag').textContent = foe.atkTurns > 0 ? '💪 boosted' : (foe.defTurns > 0 ? '🛡️ guarded' : 'Rival');
+
+    const grid = $('move-grid');
+    grid.innerHTML = '';
+    me.skills.forEach((skillId) => {
+      const sk = skillById(skillId);
+      const btn = document.createElement('button');
+      btn.className = 'cbtn move-btn text-sm';
+      btn.style.background = sk.kind === 'atk' ? 'var(--pink)' : sk.kind === 'heal' ? 'var(--green)' : 'var(--purple)';
+      btn.innerHTML = `${sk.emoji} <b>${sk.name}</b><br><span class="text-xs">${sk.kind === 'atk' ? 'PWR ' + sk.power : sk.kind.toUpperCase()} · ${sk.cost}⚡</span>`;
+      btn.disabled = battle.busy || me.en < sk.cost;
+      btn.addEventListener('click', () => playerMove(skillId));
+      grid.appendChild(btn);
+    });
+    $('btn-rest').disabled = battle.busy;
+  }
+
+  /* ================================================================
+     MODALS & LEVEL-UP EVENT QUEUE
+     ================================================================ */
+  function openModal(html) {
+    modalBusy = true;
+    const root = $('modal-root');
+    root.innerHTML = `<div class="modal-card">${html}</div>`;
+    root.classList.add('open');
+  }
+
+  function closeModal() {
+    $('modal-root').classList.remove('open');
+    $('modal-root').innerHTML = '';
+    modalBusy = false;
+    processEventQueue();
+  }
+
+  function processEventQueue() {
+    if (modalBusy || eventQueue.length === 0) return;
+    const ev = eventQueue.shift();
+    if (ev.type === 'evolve') showEvolutionModal(ev.level);
+    else if (ev.type === 'skill') showSkillModal(ev.skillId);
+  }
+
+  function showEvolutionModal(level) {
+    const stage = stageForLevel(level);
+    openModal(`
+      <h3 class="font-bold text-xl mb-1">✨ EVOLUTION! ✨</h3>
+      <p class="text-sm mb-3">${escapeHtml(state.pet.name)} is evolving…</p>
+      <div class="evo-burst my-4">${spriteHtml(state.pet.speciesId, level, '')}</div>
+      <p class="font-bold mb-4">Behold the <span style="color:#9b5de5">${stage.name}</span> form!</p>
+      <button class="cbtn cbtn-gold px-8" id="modal-ok">Amazing! 🎉</button>
+    `);
+    $('modal-ok').addEventListener('click', closeModal);
+  }
+
+  function showSkillModal(skillId) {
+    const sk = skillById(skillId);
+    const pet = state.pet;
+    if (pet.skills.length < MAX_SKILLS) {
+      pet.skills.push(skillId);
+      save();
+      openModal(`
+        <h3 class="font-bold text-xl mb-2">📖 New Skill Learned!</h3>
+        <div class="text-5xl my-3">${sk.emoji}</div>
+        <p class="font-bold mb-1">${sk.name}</p>
+        <p class="text-xs mb-4">${sk.kind === 'atk' ? 'Power ' + sk.power : sk.kind.toUpperCase()} · costs ${sk.cost}⚡ in battle</p>
+        <button class="cbtn cbtn-green px-8" id="modal-ok">Nice! ✨</button>
+      `);
+      $('modal-ok').addEventListener('click', closeModal);
+      return;
+    }
+    const rows = pet.skills.map((id) => {
+      const old = skillById(id);
+      return `<button class="cbtn w-full text-sm mb-2 forget-btn" data-skill="${id}">
+        Forget ${old.emoji} <b>${old.name}</b> <span class="text-xs">(${old.kind === 'atk' ? 'PWR ' + old.power : old.kind})</span>
+      </button>`;
+    }).join('');
+    openModal(`
+      <h3 class="font-bold text-xl mb-2">🤔 Skill Slots Full!</h3>
+      <p class="text-sm mb-2">${escapeHtml(pet.name)} wants to learn:</p>
+      <div class="text-4xl">${sk.emoji}</div>
+      <p class="font-bold mb-3">${sk.name} <span class="text-xs font-normal">(${sk.kind === 'atk' ? 'PWR ' + sk.power : sk.kind.toUpperCase()} · ${sk.cost}⚡)</span></p>
+      <p class="text-xs mb-2">Choose a skill to forget, or give up the new one:</p>
+      ${rows}
+      <button class="cbtn cbtn-red w-full text-sm" id="modal-abandon">💔 Don't learn ${sk.name}</button>
+    `);
+    document.querySelectorAll('.forget-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const oldId = btn.dataset.skill;
+        pet.skills[pet.skills.indexOf(oldId)] = skillId;
+        toast(`Forgot ${skillById(oldId).name}, learned ${sk.name}!`, 'reward');
+        save();
+        closeModal();
+      });
+    });
+    $('modal-abandon').addEventListener('click', () => {
+      toast(`${sk.name} was not learned.`);
+      closeModal();
+    });
+  }
+
+  let pendingAdReward = null;
+
+  function showAdModal(rewardType) {
+    pendingAdReward = rewardType;
+    openModal(`
+      <h3 class="font-bold text-lg mb-2">📺 A word from our sponsors…</h3>
+      <div class="ad-screen mb-2"><span id="ad-emoji">🧴</span></div>
+      <p class="text-xs mb-2 font-bold" id="ad-caption">"MonsterShine Shampoo — for the glossiest fur in the meadow!"</p>
+      <div class="bar-track" style="height:12px"><div class="bar-fill bar-energy" id="ad-progress" style="width:0%"></div></div>
+      <p class="text-xs mt-2" id="ad-count">Ad ends in 5s…</p>
+      <button class="cbtn cbtn-gold px-8 mt-3 hidden" id="ad-claim">🎁 Claim Reward</button>
+    `);
+    const adEmojis = ['🧴', '🍔', '🚗', '🧸', '🎮'];
+    const start = Date.now();
+    const timer = setInterval(() => {
+      const elapsed = Date.now() - start;
+      const pct = Math.min(100, elapsed / AD_DURATION_MS * 100);
+      const progressEl = $('ad-progress');
+      if (!progressEl) { clearInterval(timer); return; } // modal was closed
+      progressEl.style.width = pct + '%';
+      $('ad-emoji').textContent = adEmojis[Math.floor(elapsed / 1200) % adEmojis.length];
+      $('ad-count').textContent = pct >= 100 ? 'Ad finished!' : `Ad ends in ${Math.ceil((AD_DURATION_MS - elapsed) / 1000)}s…`;
+      if (pct >= 100) {
+        clearInterval(timer);
+        $('ad-claim').classList.remove('hidden');
+      }
+    }, 200);
+    $('ad-claim').addEventListener('click', () => {
+      if (pendingAdReward === 'energy') {
+        state.pet.energy = clampPct(state.pet.energy + AD_ENERGY_RESTORE);
+        toast(`⚡ +${AD_ENERGY_RESTORE} energy!`, 'reward');
+        renderHud(); renderPet();
+      } else if (pendingAdReward === 'grow') {
+        instantGrowAll();
+      }
+      pendingAdReward = null;
+      save();
+      closeModal();
+    });
+  }
+
+  function showWelcomeModal() {
+    const pet = state.pet;
+    openModal(`
+      <h3 class="font-bold text-xl mb-1">🎉 Welcome to Monster Meadow!</h3>
+      <p class="text-sm mb-3">Your starter companion is…</p>
+      <div class="evo-burst my-3">${spriteHtml(pet.speciesId, 1, '')}</div>
+      <p class="font-bold text-lg mb-1">${escapeHtml(pet.name)}!</p>
+      <p class="text-xs mb-4">One of 50 collectible species. Care for it, farm, trade and battle to reach the Primal form at level 60!</p>
+      <button class="cbtn cbtn-gold px-8" id="modal-ok">Let's go! 🐾</button>
+    `);
+    $('modal-ok').addEventListener('click', closeModal);
+  }
+
+  function showInspectModal(player) {
+    const stage = stageForLevel(player.level);
+    openModal(`
+      <h3 class="font-bold text-lg mb-1">${player.avatar} ${escapeHtml(player.name)}'s Partner</h3>
+      <div class="my-4">${spriteHtml(player.speciesId, player.level, '')}</div>
+      <p class="font-bold">${MONSTERS[player.speciesId][0]} — ${stage.name} form</p>
+      <p class="text-sm mb-1">🏅 Level ${player.level} · 🪙 ${player.tokens.toLocaleString()}</p>
+      <p class="text-xs mb-4 opacity-75">"${pick(['Best friends forever!', 'Arena champion in training!', 'Loves starfruit snacks.', 'Never skips nap time.'])}"</p>
+      <button class="cbtn cbtn-blue px-8" id="modal-ok">Close</button>
+    `);
+    $('modal-ok').addEventListener('click', closeModal);
+  }
+
+  /* ================================================================
+     SOCIAL
+     ================================================================ */
+  function renderLeaderboard() {
+    const everyone = FAKE_PLAYERS
+      .map((p) => ({ ...p, me: false }))
+      .concat([{ name: 'You', avatar: '🧑‍🌾', level: state.pet.level, tokens: state.tokens, me: true }])
+      .sort((a, b) => b.level - a.level || b.tokens - a.tokens);
+    $('leaderboard').innerHTML = everyone.slice(0, 8).map((p, i) => `
+      <div class="lb-row ${p.me ? 'me' : ''}">
+        <span class="font-bold w-6">${i + 1}</span>
+        <span>${p.avatar}</span>
+        <span class="font-bold flex-1">${escapeHtml(p.name)}</span>
+        <span class="text-xs">🏅 ${p.level}</span>
+        <span class="text-xs">🪙 ${p.tokens.toLocaleString()}</span>
+      </div>`).join('');
+  }
+
+  function renderFriends() {
+    const friends = FAKE_PLAYERS.slice(0, 6);
+    $('friends-list').innerHTML = '';
+    friends.forEach((p) => {
+      const row = document.createElement('div');
+      row.className = 'lb-row';
+      row.innerHTML = `<span>${p.avatar}</span><span class="font-bold flex-1">${escapeHtml(p.name)}</span>
+        <span class="text-xs mr-1">Lv ${p.level}</span>`;
+      const btn = document.createElement('button');
+      btn.className = 'cbtn cbtn-blue text-xs px-2 py-1';
+      btn.textContent = '🔍 Inspect';
+      btn.addEventListener('click', () => showInspectModal(p));
+      row.appendChild(btn);
+      $('friends-list').appendChild(row);
+    });
+  }
+
+  function leaderboardDrift() {
+    const p = pick(FAKE_PLAYERS);
+    if (p.level < MAX_LEVEL && Math.random() < 0.6) p.level += 1;
+    p.tokens += randInt(20, 200);
+    renderLeaderboard();
+  }
+
+  function pushChatMessage(html, isMe) {
+    const box = $('chat-box');
+    const el = document.createElement('div');
+    el.className = 'chat-msg' + (isMe ? ' me' : '');
+    el.innerHTML = html;
+    box.appendChild(el);
+    while (box.children.length > 30) box.removeChild(box.firstChild);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function autoChat() {
+    const p = pick(FAKE_PLAYERS);
+    const other = pick(FAKE_PLAYERS);
+    const msg = pick(CHAT_TEMPLATES)
+      .replaceAll('{p}', other.name)
+      .replaceAll('{mon}', pick(MONSTERS)[0])
+      .replaceAll('{crop}', pick(SEEDS).name);
+    pushChatMessage(`<b>${p.avatar} ${escapeHtml(p.name)}:</b> ${escapeHtml(msg)}`);
+  }
+
+  function sendChat() {
+    const input = $('chat-input');
+    const text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    pushChatMessage(`<b>🧑‍🌾 You:</b> ${escapeHtml(text)}`, true);
+    setTimeout(() => {
+      const p = pick(FAKE_PLAYERS);
+      pushChatMessage(`<b>${p.avatar} ${escapeHtml(p.name)}:</b> ${pick(['omg hi!! 👋', 'cute pet btw 🥰', 'wanna battle later?', 'nice!!', 'lol same 😂'])}`);
+    }, randInt(1500, 4000));
+  }
+
+  /* ================================================================
+     RENDERING
+     ================================================================ */
+  function renderHud() {
+    $('hud-tokens').textContent = Math.floor(state.tokens);
+    $('hud-level').textContent = state.pet.level;
+    const need = expToNext(state.pet.level);
+    const pct = state.pet.level >= MAX_LEVEL ? 100 : clampPct(state.pet.exp / need * 100);
+    $('hud-exp-bar').style.width = pct + '%';
+    $('hud-exp-text').textContent = state.pet.level >= MAX_LEVEL ? 'MAX LEVEL' : `${Math.floor(state.pet.exp)} / ${need}`;
+    $('hud-energy-bar').style.width = state.pet.energy + '%';
+    $('hud-energy-text').textContent = Math.round(state.pet.energy) + '%';
+  }
+
+  function barClass(v) { return v >= 60 ? 'bar-good' : v >= 30 ? 'bar-warn' : 'bar-crit'; }
+
+  function renderStatBars() {
+    const defs = [
+      ['🍗 Hunger', state.pet.stats.hunger],
+      ['🧼 Cleanliness', state.pet.stats.clean],
+      ['🎈 Happiness', state.pet.stats.happy],
+      ['😴 Sleep', state.pet.stats.sleep]
+    ];
+    $('stat-bars').innerHTML = defs.map(([label, v]) => `
+      <div>
+        <div class="flex justify-between text-xs font-bold mb-0.5"><span>${label}</span><span>${Math.round(v)}%</span></div>
+        <div class="bar-track"><div class="bar-fill ${barClass(v)}" style="width:${v}%"></div></div>
+      </div>`).join('');
+  }
+
+  function renderPetSprite() {
+    const pet = state.pet;
+    const minStat = Math.min(pet.stats.hunger, pet.stats.clean, pet.stats.happy, pet.stats.sleep);
+    let mood = '';
+    if (pet.sleeping) mood = 'asleep';
+    else if (minStat < 30) mood = 'sad';
+    const overlay = pet.sleeping ? '<span class="mood-overlay">💤</span>'
+                  : minStat < 30 ? '<span class="mood-overlay">💧</span>' : '';
+    $('pet-sprite-slot').innerHTML =
+      spriteHtml(pet.speciesId, pet.level, mood).replace('</span></span>', `</span>${overlay}</span>`);
+    $('pet-scene').classList.toggle('night', pet.sleeping);
+    $('sky-icon').textContent = pet.sleeping ? '🌙' : '🪐';
+    const stage = stageForLevel(pet.level);
+    $('pet-stage-badge').textContent = `${stage.name} · Lv ${pet.level}`;
+    $('pet-name').textContent = pet.name;
+  }
+
+  function renderFoodTray() {
+    const tray = $('food-tray');
+    tray.innerHTML = '';
+    const entries = Object.entries(state.crops).filter(([, n]) => n > 0);
+    if (entries.length === 0) {
+      tray.innerHTML = '<span class="text-xs opacity-70">Pantry is empty — harvest crops or buy on the market!</span>';
+      return;
+    }
+    entries.forEach(([cropId, count]) => {
+      const seed = seedById(cropId);
+      const btn = document.createElement('button');
+      btn.className = 'cbtn cbtn-orange text-sm';
+      const gain = Math.round(seed.hunger * feedEfficiency());
+      btn.innerHTML = `${seed.emoji} ×${count} <span class="text-xs">(+${gain}🍗)</span>`;
+      btn.disabled = state.pet.sleeping;
+      btn.addEventListener('click', () => feedCrop(cropId));
+      tray.appendChild(btn);
+    });
+  }
+
+  function renderDailyButton() {
+    const st = dailyStatus();
+    const btn = $('btn-daily');
+    if (st.onCooldown) {
+      btn.disabled = true;
+      btn.textContent = `⏳ Next daily reward in ${fmtCountdown(st.remaining)}`;
+    } else if (!st.allGood) {
+      btn.disabled = true;
+      btn.textContent = `🎁 Daily reward — keep all stats above ${DAILY_STAT_THRESHOLD}%!`;
+    } else {
+      btn.disabled = false;
+      btn.textContent = `🎁 Claim Daily Reward (${DAILY_REWARD_TOKENS} 🪙)`;
+    }
+  }
+
+  function renderPet() {
+    renderStatBars();
+    renderPetSprite();
+    renderFoodTray();
+    renderDailyButton();
+    $('btn-sleep').innerHTML = state.pet.sleeping
+      ? '⏰ Wake Up!<br><span class="text-xs font-normal">rise & shine</span>'
+      : '🌙 Sleep<br><span class="text-xs font-normal">+💤+⚡</span>';
+    $('btn-clean').disabled = state.pet.sleeping;
+    $('btn-play').disabled = state.pet.sleeping;
+  }
+
+  function renderSeedTray() {
+    const tray = $('seed-tray');
+    tray.innerHTML = '';
+    const entries = Object.entries(state.seeds).filter(([, n]) => n > 0);
+    if (entries.length === 0) {
+      tray.innerHTML = '<span class="text-xs opacity-70">No seeds! Visit the Market → Seed Shop.</span>';
+      selectedSeedId = null;
+      return;
+    }
+    if (!selectedSeedId || !state.seeds[selectedSeedId]) selectedSeedId = entries[0][0];
+    entries.forEach(([seedId, count]) => {
+      const seed = seedById(seedId);
+      const btn = document.createElement('button');
+      btn.className = 'seed-chip' + (seedId === selectedSeedId ? ' selected' : '');
+      btn.textContent = `${seed.emoji} ${seed.name} ×${count}`;
+      btn.addEventListener('click', () => { selectedSeedId = seedId; renderSeedTray(); });
+      tray.appendChild(btn);
+    });
+  }
+
+  function renderFarm() {
+    const grid = $('farm-grid');
+    grid.innerHTML = '';
+    const unlocked = unlockedPlotCount();
+    state.plots.forEach((plot, i) => {
+      const el = document.createElement('div');
+      el.className = 'plot';
+      el.addEventListener('click', () => handlePlotClick(i));
+      if (i >= unlocked) {
+        el.classList.add('locked');
+        el.innerHTML = `<span class="crop-emoji">🔒</span><span class="plot-status">Level ${PLOT_UNLOCK_LEVELS[i]}</span>`;
+      } else if (plot === null) {
+        el.innerHTML = `<span class="crop-emoji">🕳️</span><span class="plot-status">Tap to plant</span>`;
+      } else {
+        const seed = seedById(plot.seedId);
+        const elapsed = Date.now() - plot.plantedAt;
+        const pct = Math.min(100, elapsed / seed.growMs * 100);
+        if (pct >= 100) {
+          el.classList.add('ready');
+          el.innerHTML = `<span class="crop-emoji">${seed.emoji}</span><span class="plot-status">Harvest! (-10⚡)</span>`;
+        } else {
+          el.classList.add('growing');
+          const stageEmoji = pct < 50 ? '🌱' : '🌿';
+          el.innerHTML = `<span class="crop-emoji">${stageEmoji}</span>
+            <div class="grow-track"><div class="grow-fill" style="width:${pct}%"></div></div>
+            <span class="plot-status">${seed.emoji} ${fmtCountdown(seed.growMs - elapsed)}</span>`;
+        }
+      }
+      grid.appendChild(el);
+    });
+  }
+
+  function renderSeedShop() {
+    const shop = $('seed-shop');
+    shop.innerHTML = '';
+    SEEDS.forEach((seed) => {
+      const locked = state.pet.level < seed.reqLevel;
+      const card = document.createElement('div');
+      card.className = 'shop-card' + (locked ? ' locked' : '');
+      card.innerHTML = `
+        <div class="text-3xl">${seed.emoji}</div>
+        <div class="font-bold text-sm">${seed.name}</div>
+        <div class="text-xs mb-1">⏱️ ${fmtCountdown(seed.growMs)} · +${seed.hunger}🍗 · sells ~${seed.sell}🪙</div>`;
+      const btn = document.createElement('button');
+      btn.className = 'cbtn cbtn-green text-xs w-full';
+      btn.textContent = locked ? `🔒 Level ${seed.reqLevel}` : `Buy ${seed.cost} 🪙`;
+      btn.disabled = locked;
+      btn.addEventListener('click', () => buySeed(seed.id));
+      card.appendChild(btn);
+      shop.appendChild(card);
+    });
+  }
+
+  function renderMarketSellOptions() {
+    const sel = $('sell-crop-select');
+    const prev = sel.value;
+    sel.innerHTML = '';
+    const entries = Object.entries(state.crops).filter(([, n]) => n > 0);
+    entries.forEach(([cropId, count]) => {
+      const seed = seedById(cropId);
+      const opt = document.createElement('option');
+      opt.value = cropId;
+      opt.textContent = `${seed.emoji} ${seed.name} ×${count} (worth ~${seed.sell}🪙)`;
+      sel.appendChild(opt);
+    });
+    if (entries.some(([id]) => id === prev)) sel.value = prev;
+  }
+
+  function renderMyListings() {
+    const box = $('my-listings');
+    box.innerHTML = '';
+    if (state.myListings.length === 0) {
+      box.innerHTML = '<div class="text-xs opacity-70">No active listings.</div>';
+      return;
+    }
+    state.myListings.forEach((l) => {
+      const seed = seedById(l.cropId);
+      const el = document.createElement('div');
+      el.className = 'listing mine';
+      el.innerHTML = `<div class="text-sm"><b>🧑‍🌾 You</b> — ${seed.emoji} ${seed.name} for <b>${l.price} 🪙</b> <em class="text-xs">(waiting…)</em></div>`;
+      const btn = document.createElement('button');
+      btn.className = 'cbtn cbtn-red text-xs';
+      btn.textContent = '✖';
+      btn.addEventListener('click', () => cancelMyListing(l.id));
+      el.appendChild(btn);
+      box.appendChild(el);
+    });
+  }
+
+  function renderNpcBoard() {
+    const board = $('npc-board');
+    board.innerHTML = '';
+    state.npcListings.forEach((l) => {
+      const seed = seedById(l.seedId);
+      const el = document.createElement('div');
+      el.className = 'listing';
+      el.innerHTML = `<div class="text-sm"><b>${l.seller}</b> — ${seed.emoji} ${seed.name} <span class="text-xs">(+${seed.hunger}🍗)</span></div>`;
+      const btn = document.createElement('button');
+      btn.className = 'cbtn cbtn-green text-xs';
+      btn.textContent = `Buy ${l.price} 🪙`;
+      btn.addEventListener('click', () => buyNpcListing(l.id));
+      el.appendChild(btn);
+      board.appendChild(el);
+    });
+  }
+
+  /* ================================================================
+     TABS / WIRING / TIMERS
+     ================================================================ */
+  let activeTab = 'pet';
+
+  function switchTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('active', s.id === 'screen-' + tab));
+    if (tab === 'pet') renderPet();
+    if (tab === 'farm') { renderSeedTray(); renderFarm(); }
+    if (tab === 'market') { renderSeedShop(); renderMarketSellOptions(); renderMyListings(); renderNpcBoard(); }
+    if (tab === 'social') { renderLeaderboard(); renderFriends(); }
+  }
+
+  function mainTick() {
+    applyTimeProgress();
+    renderHud();
+    if (activeTab === 'pet') { renderStatBars(); renderPetSprite(); renderDailyButton(); }
+    if (activeTab === 'farm') renderFarm();
+  }
+
+  function renamePet() {
+    const name = prompt('Give your pet a new name:', state.pet.name);
+    if (name && name.trim()) {
+      state.pet.name = name.trim().slice(0, 16);
+      renderPet(); save();
+      toast(`💕 Renamed to ${state.pet.name}!`);
+    }
+  }
+
+  function resetSave() {
+    if (!confirm('Reset your entire save and get a new random starter?')) return;
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
+    location.reload();
+  }
+
+  function init() {
+    const isFresh = load();
+    applyTimeProgress(); // catch up any offline time before first paint
+
+    document.querySelectorAll('.tab-btn').forEach((btn) =>
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+    $('btn-clean').addEventListener('click', cleanPet);
+    $('btn-play').addEventListener('click', playWithPet);
+    $('btn-sleep').addEventListener('click', toggleSleep);
+    $('btn-daily').addEventListener('click', claimDaily);
+    $('btn-ad-energy').addEventListener('click', () => showAdModal('energy'));
+    $('btn-ad-grow').addEventListener('click', () => showAdModal('grow'));
+    $('btn-rename').addEventListener('click', renamePet);
+    $('btn-reset').addEventListener('click', resetSave);
+    $('btn-list-crop').addEventListener('click', listCropForSale);
+    $('btn-queue').addEventListener('click', startQueue);
+    $('btn-rest').addEventListener('click', playerRest);
+    $('btn-battle-again').addEventListener('click', () => {
+      $('battle-result').classList.add('hidden');
+      $('battle-idle').classList.remove('hidden');
+    });
+    $('btn-chat-send').addEventListener('click', sendChat);
+    $('chat-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') sendChat(); });
+
+    while (state.npcListings.length < NPC_BOARD_SIZE) state.npcListings.push(makeNpcListing());
+
+    detectSpritePack();
+
+    renderHud(); renderPet(); renderSeedTray(); renderFarm();
+    renderSeedShop(); renderMarketSellOptions(); renderMyListings(); renderNpcBoard();
+    renderLeaderboard(); renderFriends();
+
+    for (let i = 0; i < 4; i++) autoChat();
+
+    setInterval(mainTick, TICK_MS);
+    setInterval(rotateNpcBoard, NPC_ROTATE_MS);
+    setInterval(saleCheckTick, SALE_CHECK_MS);
+    setInterval(autoChat, CHAT_MSG_MS);
+    setInterval(leaderboardDrift, LEADERBOARD_DRIFT_MS);
+    setInterval(save, AUTOSAVE_MS);
+
+    if (isFresh) showWelcomeModal();
+    toast('🐾 Welcome to Monster Meadow!');
+  }
+
+  // Dev console cheats for testing progression (not part of gameplay UI)
+  window.__debug = {
+    grantExp: (n) => grantExp(n),
+    addTokens: (n) => { state.tokens += n; renderHud(); save(); }
+  };
+
+  init();
+})();
+</script>
+</body>
+</html>
